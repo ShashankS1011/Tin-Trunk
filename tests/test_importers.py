@@ -77,20 +77,19 @@ def test_google_chat_space_and_attachments(tmp_path: Path) -> None:
             },
             {
                 "creator": {"name": "Asha", "email": "asha@example.com"},
-                "created_date": "Thursday, June 13, 2024 at 2:06:00 PM UTC",
+                "created_date": "Thursday, June 13, 2024 at 2:06:00\u202fPM UTC",
                 "text": "yeh wala theek hai",
                 "attached_files": [{"export_name": "File sample.png"}],
                 "message_id": "two",
             },
-            {"creator": {"name": "Asha"}, "created_date": "not a date", "text": "skip me"},
         ]
     }
     other = {"messages": [{"creator": {"name": "Nobody"}, "text": "not chat"}]}
     files = {
-        f"{folder}/group_info.json": json.dumps(info),
-        f"{folder}/messages.json": json.dumps(messages),
-        f"{folder}/File sample.png": "not really a png",
-        "Takeout/Other/messages.json": json.dumps(other),
+        f"{folder}/group_info.json": json.dumps(info).encode(),
+        f"{folder}/messages.json": json.dumps(messages).encode(),
+        f"{folder}/File sample.png": b"not really a png",
+        "Takeout/Other/messages.json": json.dumps(other).encode(),
     }
     name, got = read(tmp_path, "takeout.zip", files)
     assert name == "google_chat"
@@ -100,3 +99,37 @@ def test_google_chat_space_and_attachments(tmp_path: Path) -> None:
     ]
     assert got[0].sent_at == datetime(2024, 6, 13, 14, 5, tzinfo=UTC)
     assert [m.attachment for m in got] == [f"{folder}/File sample.png"] * 2
+
+
+def test_google_chat_without_group_info(tmp_path: Path) -> None:
+    folder = "Takeout/Google Chat/Groups/DM sampledm"
+    messages = {
+        "messages": [
+            {
+                "creator": {"name": "Asha"},
+                "created_date": "Thursday, June 13, 2024 at 2:05:00 PM UTC",
+                "text": "namaste",
+                "message_id": "one",
+            }
+        ]
+    }
+    files = {f"{folder}/messages.json": json.dumps(messages).encode()}
+    name, got = read(tmp_path, "takeout.zip", files)
+    assert (name, [(m.chat, m.sender, m.body) for m in got]) == (
+        "google_chat",
+        [("Google Chat", "Asha", "namaste")],
+    )
+
+
+def test_google_chat_unknown_date(tmp_path: Path) -> None:
+    folder = "Takeout/Google Chat/Groups/DM sampledm"
+    messages = {
+        "messages": [
+            {"creator": {"name": "Asha"}, "created_date": "not a date", "text": "SECRET"}
+        ]
+    }
+    files = {f"{folder}/messages.json": json.dumps(messages).encode()}
+    with pytest.raises(TinTrunkError, match="message 1") as error:
+        read(tmp_path, "takeout.zip", files)
+    assert f"{folder}/messages.json" in str(error.value)
+    assert "SECRET" not in str(error.value)
