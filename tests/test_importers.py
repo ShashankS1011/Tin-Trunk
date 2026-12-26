@@ -1,12 +1,14 @@
 """One test for each importer: the fake chat goes in, and the same messages come out."""
 
 import json
+import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 import trunkgen
 
+from tintrunk import pipeline
 from tintrunk.errors import TinTrunkError
 from tintrunk.export import Export
 from tintrunk.importers import IMPORTERS, Message
@@ -133,3 +135,10 @@ def test_google_chat_unknown_date(tmp_path: Path) -> None:
         read(tmp_path, "takeout.zip", files)
     assert f"{folder}/messages.json" in str(error.value)
     assert "SECRET" not in str(error.value)
+
+
+def test_google_chat_second_import_adds_nothing(con: sqlite3.Connection, tmp_path: Path) -> None:
+    path = tmp_path / "takeout.zip"
+    path.write_bytes(trunkgen.zipped(trunkgen.google_chat("Ravi", trunkgen.CHAT)))
+    assert pipeline.add(con, path).added == len(trunkgen.CHAT)
+    assert pipeline.add(con, path).added == 0
