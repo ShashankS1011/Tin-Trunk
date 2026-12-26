@@ -23,7 +23,7 @@ def words(text: str) -> list[str]:
 
 # Chat archives reuse a small vocabulary. A bounded cache keeps folding fast
 # without holding every distinct word a large archive contains.
-@lru_cache(maxsize=8192)
+@lru_cache(maxsize=65536)
 def fold_word(word: str) -> frozenset[str]:
     """The search keys of one word. It has more than one if two languages have different rules."""
     if word.isascii():
