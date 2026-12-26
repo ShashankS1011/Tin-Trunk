@@ -45,7 +45,7 @@ function result(list, hit) {
   match.setAttribute("role", "button");
   match.setAttribute("aria-expanded", "false");
   const label = [...match.children].map((e) => e.textContent).join(". ");
-  match.setAttribute("aria-label", label + ". Press Enter to show context.");
+  match.setAttribute("aria-label", label + ". Press Enter to show context."); const relabel = (more) => match.setAttribute("aria-label", label + (more ? ". Context shown. Press Enter to show more context." : ". Context shown."));
   const button = add(item, "button", "Show context");
   const error = add(item, "p", "");
   error.setAttribute("role", "status");
@@ -67,7 +67,7 @@ function result(list, hit) {
       after = page.after.at(-1)?.id ?? after;
       match.classList.add("match");
       match.setAttribute("aria-current", "true");
-      match.setAttribute("aria-expanded", "true");
+      match.setAttribute("aria-expanded", "true"); relabel(page.more);
       button.textContent = "Show more";
       button.hidden = !page.more;
       match.scrollIntoView({ block: "center" });
@@ -162,7 +162,7 @@ document.addEventListener("keydown", (e) => {
           : results.length - 1
         : Math.min(results.length - 1, Math.max(0, i + step));
     results[next].focus();
-  } else if (e.key === "Enter" && current) {
+  } else if ((e.key === "Enter" || e.key === " ") && current) {
     e.preventDefault();
     current.click();
   }
