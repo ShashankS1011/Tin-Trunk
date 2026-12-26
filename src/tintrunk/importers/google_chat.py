@@ -5,6 +5,8 @@ Takeout keeps each conversation in its own folder under
 ``group_info.json`` in it, and describes the account holder under
 ``Google Chat/Users``. The same archive usually holds other Google
 products too, so only the Google Chat folders are read.
+
+Written from public descriptions of the format, not from a new export (27 December 2026).
 """
 
 from __future__ import annotations
@@ -13,6 +15,7 @@ import re
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import PurePosixPath
+from typing import Any
 
 from ..export import Export
 from .base import Importer, Message
@@ -126,7 +129,7 @@ def _sent_at(value: object) -> datetime | None:
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
 
 
-def _body(item: dict) -> tuple[str, str | None]:
+def _body(item: dict[str, Any]) -> tuple[str, str | None]:
     text = item.get("text")
     body = text.strip() if isinstance(text, str) else ""
     attachment = None
@@ -152,15 +155,17 @@ class GoogleChat(Importer):
 
     def read(self, export: Export) -> Iterator[Message]:
         owner = _owner(export)
+        known = set(export.names())
         seen: set[tuple[str, str]] = set()
         for name in _conversations(export):
             data = export.json(name)
             if not isinstance(data, dict) or not isinstance(data.get("messages"), list):
                 export.skipped["conversations that could not be read"] += 1
                 continue
-            info = export.json(str(PurePosixPath(name).with_name("group_info.json")))
+            info_name = str(PurePosixPath(name).with_name("group_info.json"))
+            info = export.json(info_name) if info_name in known else None
             chat = _chat_name(info, _parts(name)[-2], owner)
-            for item in data["messages"]:
+            for position, item in enumerate(data["messages"], start=1):
                 if not isinstance(item, dict):
                     export.skipped["messages that could not be read"] += 1
                     continue
@@ -171,7 +176,11 @@ class GoogleChat(Importer):
                     sender = label.strip() if isinstance(label, str) else ""
                 sent_at = _sent_at(item.get("created_date"))
                 body, attachment = _body(item)
-                if not sender or sent_at is None or not body:
+                if sent_at is None:
+                    raise export.error(
+                        f"{name}: message {position} has a date that cannot be read"
+                    )
+                if not sender or not body:
                     export.skipped["messages that could not be read"] += 1
                     continue
                 source_id = item.get("message_id")
