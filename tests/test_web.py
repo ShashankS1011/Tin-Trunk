@@ -3,7 +3,7 @@ from pathlib import Path
 STATIC = Path(__file__).parents[1] / "src" / "tintrunk" / "web" / "static"
 
 
-def test_keyboard_shortcuts_are_wired_up():
+def test_keyboard_shortcuts_are_wired_up() -> None:
     html = (STATIC / "index.html").read_text()
     script = (STATIC / "app.js").read_text()
     style = (STATIC / "style.css").read_text()
