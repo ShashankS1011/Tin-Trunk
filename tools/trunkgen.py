@@ -109,7 +109,10 @@ def google_chat(chat: str, lines: list[Line]) -> dict[str, bytes]:
                 "email": f"{who.lower()}@example.com",
                 "user_type": "Human",
             },
-            "created_date": f"{when:%A, %B} {when.day}, {when.year} at {when.hour % 12 or 12}:{when:%M:%S} {when:%p} UTC",
+            "created_date": (
+                    f"{when:%A, %B} {when.day}, {when.year} "
+                    f"at {when.hour % 12 or 12}:{when:%M:%S} {when:%p} UTC"
+                ),
             "text": text,
             "message_id": f"sample{index}",
         }
@@ -119,9 +122,8 @@ def google_chat(chat: str, lines: list[Line]) -> dict[str, bytes]:
     return {
         f"{folder}/messages.json": json.dumps({"messages": messages}, ensure_ascii=False).encode(),
         f"{folder}/group_info.json": json.dumps({"members": members}).encode(),
-        "Takeout/Google Chat/Users/User sampleuser/user_info.json": json.dumps(
-            {"user": members[0]}).encode(),
-        "Takeout/Mail/All mail Including Spam and Trash.mbox": "From nobody@example.com\n".encode(),
+        "Takeout/Google Chat/Users/User sampleuser/user_info.json": json.dumps({"user": members[0]}).encode(),
+        "Takeout/Mail/All mail Including Spam and Trash.mbox": b"From nobody@example.com\n",
     }
 
 
