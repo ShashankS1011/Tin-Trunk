@@ -44,9 +44,10 @@ Many homes in India have a tin trunk full of old letters. Tin Trunk is the same 
 | --- | --- | --- |
 | WhatsApp | Text file or ZIP, with dates such as 14/03/25 (day first) | Works |
 | Instagram | JSON | Works |
-| Telegram, Discord, Slack, Messenger, SMS, Google Chat, email | | Open issues. [You can add one](docs/add-an-importer.md). |
+| Google Chat | Google Takeout ZIP | Works |
+| Telegram, Discord, Slack, Messenger, SMS, email | | Open issues. [You can add one](docs/add-an-importer.md). |
 
-The two importers follow public descriptions of the formats and are tested with fake chats. If your own export does not work, open an issue and describe the format with invented messages.
+The importers follow public descriptions of the formats and are tested with fake chats. If your own export does not work, open an issue and describe the format with invented messages.
 
 ## How it works
 
@@ -106,7 +107,7 @@ Other spellings
 2025-03-14 21:06  whatsapp  Asha  Ravi: haan, kal milthe hai
 ```
 
-For your own chats, leave `--home` out. To get an export in WhatsApp, open a chat and choose **Export chat** in its menu. On Instagram, choose **Download your information** in the settings, with the format JSON.
+For your own chats, leave `--home` out. To get an export in WhatsApp, open a chat and choose **Export chat** in its menu. On Instagram, choose **Download your information** in the settings, with the format JSON. For Google Chat, download a Google Takeout archive with Google Chat in it; the other products in the archive are ignored.
 
 ## Commands
 

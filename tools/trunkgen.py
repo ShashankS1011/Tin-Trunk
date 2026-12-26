@@ -96,6 +96,36 @@ def many(count: int, seed: int = 1) -> Iterator[Line]:
         yield START + timedelta(minutes=i), f"Person {i % 60}", text
 
 
+def google_chat(chat: str, lines: list[Line]) -> dict[str, str]:
+    """A Takeout archive, with another product beside Google Chat."""
+    members = [
+        {"name": who, "email": f"{who.lower()}@example.com", "user_type": "Human"}
+        for who in ("Asha", chat)
+    ]
+    messages = [
+        {
+            "creator": {
+                "name": who,
+                "email": f"{who.lower()}@example.com",
+                "user_type": "Human",
+            },
+            "created_date": when.strftime("%A, %B %-d, %Y at %-I:%M:%S %p UTC"),
+            "text": text,
+            "message_id": f"sample{index}",
+        }
+        for index, (when, who, text) in enumerate(lines)
+    ]
+    folder = "Takeout/Google Chat/Groups/DM sampledm"
+    return {
+        f"{folder}/messages.json": json.dumps({"messages": messages}, ensure_ascii=False),
+        f"{folder}/group_info.json": json.dumps({"members": members}),
+        "Takeout/Google Chat/Users/User sampleuser/user_info.json": json.dumps(
+            {"user": members[0]}
+        ),
+        "Takeout/Mail/All mail Including Spam and Trash.mbox": "From nobody@example.com\n",
+    }
+
+
 def main() -> None:
     folder = Path(sys.argv[1] if len(sys.argv) > 1 else "samples")
     folder.mkdir(parents=True, exist_ok=True)
@@ -103,6 +133,7 @@ def main() -> None:
         "WhatsApp Chat with Asha.zip": whatsapp("Asha", CHAT),
         "WhatsApp Chat - Family.zip": whatsapp_iphone(CHAT),
         "instagram.zip": instagram("Asha 🌻", CHAT),
+        "takeout.zip": google_chat("Ravi", CHAT),
     }
     for name, files in samples.items():
         (folder / name).write_bytes(zipped(files))
