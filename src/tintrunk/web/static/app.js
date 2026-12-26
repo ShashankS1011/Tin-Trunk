@@ -40,6 +40,12 @@ function result(list, hit) {
   const item = add(list, "li", "");
   const thread = add(item, "ol", "", "thread");
   const match = message(thread, hit);
+  match.className = "result";
+  match.tabIndex = 0;
+  match.setAttribute("role", "button");
+  match.setAttribute("aria-expanded", "false");
+  const label = [...match.children].map((e) => e.textContent).join(". ");
+  match.setAttribute("aria-label", label + ". Press Enter to show context.");
   const button = add(item, "button", "Show context");
   const error = add(item, "p", "");
   error.setAttribute("role", "status");
@@ -61,6 +67,7 @@ function result(list, hit) {
       after = page.after.at(-1)?.id ?? after;
       match.classList.add("match");
       match.setAttribute("aria-current", "true");
+      match.setAttribute("aria-expanded", "true");
       button.textContent = "Show more";
       button.hidden = !page.more;
       match.scrollIntoView({ block: "center" });
@@ -70,6 +77,7 @@ function result(list, hit) {
       button.disabled = false;
     }
   }
+
   match.addEventListener("click", expand);
   button.addEventListener("click", expand);
 }
@@ -109,5 +117,53 @@ $("quit").addEventListener("click", async () => {
     $("quit").hidden = true;
   } catch (err) {
     $("message").textContent = err.message;
+  }
+});
+
+const query = document.querySelector('[name="query"]');
+
+function typing(target) {
+  return target.closest(
+    'textarea, select, [contenteditable="true"], input:not([type="checkbox"])'
+  );
+}
+
+function focusSearch() {
+  query.focus();
+  query.select();
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if ($("shortcuts").open) return;
+    e.preventDefault();
+    if (e.target === query) query.blur();
+    else focusSearch();
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return;
+  const results = [...document.querySelectorAll(".result")];
+  const current = e.target.closest(".result");
+  if (e.key === "/") {
+    e.preventDefault();
+    focusSearch();
+  } else if (e.key === "?") {
+    e.preventDefault();
+    if (!$("shortcuts").open) $("shortcuts").showModal();
+  } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    if (!results.length) return;
+    e.preventDefault();
+    const i = results.indexOf(current);
+    const step = e.key === "ArrowDown" ? 1 : -1;
+    const next =
+      i < 0
+        ? step > 0
+          ? 0
+          : results.length - 1
+        : Math.min(results.length - 1, Math.max(0, i + step));
+    results[next].focus();
+  } else if (e.key === "Enter" && current) {
+    e.preventDefault();
+    current.click();
   }
 });
