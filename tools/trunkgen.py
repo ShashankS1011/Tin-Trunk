@@ -122,7 +122,9 @@ def google_chat(chat: str, lines: list[Line]) -> dict[str, bytes]:
     return {
         f"{folder}/messages.json": json.dumps({"messages": messages}, ensure_ascii=False).encode(),
         f"{folder}/group_info.json": json.dumps({"members": members}).encode(),
-        "Takeout/Google Chat/Users/User sampleuser/user_info.json": json.dumps({"user": members[0]}).encode(),
+        "Takeout/Google Chat/Users/User sampleuser/user_info.json": json.dumps(
+            {"user": members[0]}
+        ).encode(),
         "Takeout/Mail/All mail Including Spam and Trash.mbox": b"From nobody@example.com\n",
     }
 
