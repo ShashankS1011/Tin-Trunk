@@ -28,8 +28,11 @@ def fold_word(word: str) -> frozenset[str]:
     """The search keys of one word. It has more than one if two languages have different rules."""
     if word.isascii():
         # Nobody marks the language of a word in English letters, so every language gives a key.
-        return frozenset(lang.key(word) for lang in LANGUAGES) if word.isalpha() else frozenset({word})
-    return frozenset(lang.key(lang.romanise(word)) for lang in LANGUAGES if lang.owns(word)) or frozenset({word})
+        if word.isalpha():
+            return frozenset(lang.key(word) for lang in LANGUAGES)
+        return frozenset({word})
+    keys = frozenset(lang.key(lang.romanise(word)) for lang in LANGUAGES if lang.owns(word))
+    return keys or frozenset({word})
 
 
 def fold(text: str) -> str:
