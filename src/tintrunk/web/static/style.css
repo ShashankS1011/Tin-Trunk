@@ -20,3 +20,12 @@ li p { margin: 0; overflow-wrap: anywhere; }
 .thread li:first-child { border-top: none; }
 .thread li:only-child { cursor: pointer; }
 .match { border-inline-start: 0.3rem solid #db9516; padding-inline: 0.75rem; background: #db951622; }
+.hint { color: var(--soft); }
+kbd { border: 1px solid var(--line); border-radius: 0.25rem; padding: 0 0.3rem; font-family: inherit; }
+.result:focus-visible, button:focus-visible, input:focus-visible { outline: 0.2rem solid #db9516; outline-offset: 0.15rem; }
+dialog { max-width: 28rem; border: 1px solid var(--line); border-radius: 0.5rem; }
+dialog::backdrop { background: #0008; }
+dialog dl div { display: flex; gap: 1rem; align-items: baseline; }
+dialog dt { min-width: 5rem; }
+dialog dd { margin: 0; }
+.result { cursor: pointer; }
