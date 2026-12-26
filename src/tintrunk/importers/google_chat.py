@@ -6,7 +6,7 @@ Takeout keeps each conversation in its own folder under
 ``Google Chat/Users``. The same archive usually holds other Google
 products too, so only the Google Chat folders are read.
 
-Written from public descriptions of the format, not from a new export (27 December 2026).
+Written from public descriptions of the format, not from a new export (26 December 2026).
 """
 
 from __future__ import annotations
@@ -158,13 +158,14 @@ class GoogleChat(Importer):
         known = set(export.names())
         seen: set[tuple[str, str]] = set()
         for name in _conversations(export):
+            info_name = str(PurePosixPath(name).with_name("group_info.json"))
+            info = export.json(info_name) if info_name in known else None
+            chat = _chat_name(info, _parts(name)[-2], owner)
             data = export.json(name)
             if not isinstance(data, dict) or not isinstance(data.get("messages"), list):
                 export.skipped["conversations that could not be read"] += 1
                 continue
-            info_name = str(PurePosixPath(name).with_name("group_info.json"))
-            info = export.json(info_name) if info_name in known else None
-            chat = _chat_name(info, _parts(name)[-2], owner)
+            seen = set()
             for position, item in enumerate(data["messages"], start=1):
                 if not isinstance(item, dict):
                     export.skipped["messages that could not be read"] += 1
@@ -178,7 +179,7 @@ class GoogleChat(Importer):
                 body, attachment = _body(item)
                 if sent_at is None:
                     raise export.error(
-                        f"{name}: message {position} has a date that cannot be read"
+                        f"message {position} has a date that cannot be read"
                     )
                 if not sender or not body:
                     export.skipped["messages that could not be read"] += 1
