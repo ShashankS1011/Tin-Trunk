@@ -15,30 +15,30 @@
   <button id="quit" type="button">Quit</button>
 </header>
 <main>
-<form id="search">
-  <label class="wide">Search all chats <input name="query" type="search" autofocus required aria-keyshortcuts="/"></label>
-  <label>From <input name="from"></label>
-  <label>Chat <input name="chat"></label>
-  <label>App <input name="app" placeholder="whatsapp"></label>
-  <label>On or after <input name="after" type="date"></label>
-  <label>Before <input name="before" type="date"></label>
-  <label class="check"><input name="exact" type="checkbox" value="1"> Exact words only</label>
-  <button>Search</button>
-</form>
-<p class="hint">Press <kbd>?</kbd> for keyboard shortcuts.</p>
-<p id="message" role="status"></p>
-<div id="results"></div>
-<dialog id="shortcuts" aria-labelledby="shortcuts-title">
-  <h2 id="shortcuts-title">Keyboard shortcuts</h2>
-  <dl>
-    <div><dt><kbd>/</kbd></dt><dd>Focus the search box</dd></div>
-    <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Move between results</dd></div>
-    <div><dt><kbd>Enter</kbd></dt><dd>Show context for the focused result</dd></div>
-    <div><dt><kbd>Esc</kbd></dt><dd>Go back</dd></div>
-    <div><dt><kbd>?</kbd></dt><dd>Show this list</dd></div>
-  </dl>
-  <form method="dialog"><button>Close</button></form>
-</dialog>
+  <form id="search">
+    <label class="wide">Search all chats <input name="query" type="search" autofocus required aria-keyshortcuts="/"></label>
+    <label>From <input name="from"></label>
+    <label>Chat <input name="chat"></label>
+    <label>App <input name="app" placeholder="whatsapp"></label>
+    <label>On or after <input name="after" type="date"></label>
+    <label>Before <input name="before" type="date"></label>
+    <label class="check"><input name="exact" type="checkbox" value="1"> Exact words only</label>
+    <button>Search</button>
+  </form>
+  <p class="hint">Press <kbd>?</kbd> for keyboard shortcuts.</p>
+  <p id="message" role="status"></p>
+  <div id="results"></div>
+  <dialog id="shortcuts" aria-labelledby="shortcuts-title">
+    <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+    <dl>
+      <div><dt><kbd>/</kbd></dt><dd>Focus the search box</dd></div>
+      <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Move between results</dd></div>
+      <div><dt><kbd>Enter</kbd></dt><dd>Show context for the focused result</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Go back</dd></div>
+      <div><dt><kbd>?</kbd></dt><dd>Show this list</dd></div>
+    </dl>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
 </main>
 </body>
 </html>
