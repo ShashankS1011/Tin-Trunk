@@ -178,9 +178,7 @@ class GoogleChat(Importer):
                 sent_at = _sent_at(item.get("created_date"))
                 body, attachment = _body(item)
                 if sent_at is None:
-                    raise export.error(
-                        f"message {position} has a date that cannot be read"
-                    )
+                    raise export.error(f"message {position} has a date that cannot be read")
                 if not sender or not body:
                     export.skipped["messages that could not be read"] += 1
                     continue
