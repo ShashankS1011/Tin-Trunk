@@ -45,7 +45,8 @@ Many homes in India have a tin trunk full of old letters. Tin Trunk is the same 
 | WhatsApp | Text file or ZIP, with dates such as 14/03/25 (day first) | Works |
 | Instagram | JSON | Works |
 | Google Chat | Google Takeout ZIP | Works |
-| Telegram, Discord, Slack, Messenger, SMS, email | | Open issues. [You can add one](docs/add-an-importer.md). |
+| Email | Mbox file, folder or ZIP | Works |
+| Telegram, Discord, Slack, Messenger, SMS | | Open issues. [You can add one](docs/add-an-importer.md). |
 
 The importers follow public descriptions of the formats and are tested with fake chats. If your own export does not work, open an issue and describe the format with invented messages.
 
@@ -107,7 +108,24 @@ Other spellings
 2025-03-14 21:06  whatsapp  Asha  Ravi: haan, kal milthe hai
 ```
 
-For your own chats, leave `--home` out. To get an export in WhatsApp, open a chat and choose **Export chat** in its menu. On Instagram, choose **Download your information** in the settings, with the format JSON. For Google Chat, download a Google Takeout archive with Google Chat in it; the other products in the archive are ignored.
+For your own chats, leave `--home` out. To get an export in WhatsApp, open a chat and choose **Export chat** in its menu. On Instagram, choose **Download your information** in the settings, with the format JSON. For Google Chat, download a Google Takeout archive with Google Chat in it. The other products in the archive are ignored. To import its mail too, unpack the archive and add the `.mbox` file.
+
+### Import email
+
+```sh
+tintrunk add mail.mbox
+tintrunk find "meeting" --app email
+```
+
+Mbox imports the subject and the text of emails, groups replies by their message
+IDs and includes a short thread ID in the chat title. Plain text takes priority
+over HTML; common quoted replies and attachments are omitted, and no remote
+images or links are loaded. Unknown character sets fall back to UTF-8 or Windows-1252.
+
+An mbox may contain many emails, but each record is limited to 16 MiB and 300,000
+lines. Larger records are reported as skipped. Quoted-text removal relies on
+common markers; unusual reply layouts may retain some old text. Tests use
+synthetic mbox files, not a live Gmail or Thunderbird export.
 
 ## Commands
 
@@ -115,6 +133,7 @@ For your own chats, leave `--home` out. To get an export in WhatsApp, open a cha
 | --- | --- |
 | `tintrunk add <file or folder>` | Import an export. `--tz +05:30` sets the time zone of the phone, if it is not the one of your computer. |
 | `tintrunk find <words>` | Search. Filters: `--from`, `--chat`, `--app`, `--after`, `--before`. `--exact` hides other spellings. |
+| `tintrunk find rent --csv rent.csv` | Save up to 50 hits for a spreadsheet. Change the count with `--limit`. Add `--force` to replace an existing file. |
 | `tintrunk open` | Search in your browser. Click a result to see up to ten messages on each side in the same chat. Select Show more to expand both sides again. |
 | `tintrunk list` | Show the imported chats |
 | `tintrunk people merge "Asha" "asha.r"` | Join two full names. If a name matches several people, choose by app. |

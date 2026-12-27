@@ -156,7 +156,6 @@ class GoogleChat(Importer):
     def read(self, export: Export) -> Iterator[Message]:
         owner = _owner(export)
         known = set(export.names())
-        seen: set[tuple[str, str]] = set()
         for name in _conversations(export):
             info_name = str(PurePosixPath(name).with_name("group_info.json"))
             info = export.json(info_name) if info_name in known else None
@@ -165,7 +164,6 @@ class GoogleChat(Importer):
             if not isinstance(data, dict) or not isinstance(data.get("messages"), list):
                 export.skipped["conversations that could not be read"] += 1
                 continue
-            seen = set()
             for position, item in enumerate(data["messages"], start=1):
                 if not isinstance(item, dict):
                     export.skipped["messages that could not be read"] += 1
@@ -177,20 +175,16 @@ class GoogleChat(Importer):
                     sender = label.strip() if isinstance(label, str) else ""
                 sent_at = _sent_at(item.get("created_date"))
                 body, attachment = _body(item)
-                if sent_at is None:
-                    raise export.error(f"message {position} has a date that cannot be read")
                 if not sender or not body:
                     export.skipped["messages that could not be read"] += 1
                     continue
+                if sent_at is None:
+                    raise export.error(f"message {position} has a date that cannot be read")
                 source_id = item.get("message_id")
                 folder = _parts(name)[-2]
                 source_id = (
                     f"{folder}/{source_id}" if isinstance(source_id, str) and source_id else None
                 )
-                if source_id is not None:
-                    if (chat, source_id) in seen:
-                        continue
-                    seen.add((chat, source_id))
                 yield Message(
                     chat=chat,
                     sender=sender,

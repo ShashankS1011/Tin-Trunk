@@ -14,7 +14,7 @@ Laptop: HP OMEN 16-xd0xxx, AMD Ryzen 7 7840HS, Samsung MZVL81T0 1 TB SSD.
 | Search with a filter, half of the searches | Under 50 ms | 2.5 ms |
 | Size of the database | No target | 244 MB |
 
-The import folds every word again each time, also for messages that it already has. There are open issues for a cache and for a parallel import.
+The table was measured before the folded word cache. The import now caches folded words, so a repeated word skips the folding rules. There is an open issue for a parallel import.
 
 The slow searches are for very common words. The search sorts all messages with the word by date.
 

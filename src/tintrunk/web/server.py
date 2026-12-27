@@ -18,6 +18,7 @@ from tintrunk.pipeline import parse_day
 from tintrunk.search import Filters, search
 
 MAX_BODY = 10_000
+MAX_READ = 100_000  # a longer body is not read to its end
 FILES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
@@ -53,6 +54,7 @@ class Handler(BaseHTTPRequestHandler):
     timeout = 30
 
     def do_GET(self) -> None:
+        self._take_body()
         if not self._host_is_ours():
             return
         # The page and its files hold no message, so they need no token.
@@ -64,6 +66,7 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, resources.files(__package__).joinpath("static", name).read_bytes(), kind)
 
     def do_POST(self) -> None:
+        self._take_body()
         if not self._host_is_ours():
             return
         if not hmac.compare_digest(
@@ -91,11 +94,18 @@ class Handler(BaseHTTPRequestHandler):
         self._send(421, "tintrunk: unknown Host")
         return False
 
+    def _take_body(self) -> None:
+        """Read the body before any answer. Windows can drop the answer if some is unread."""
+        try:
+            size = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            size = 0
+        self.body = self.rfile.read(min(max(size, 0), MAX_READ))
+
     def _read_body(self) -> dict[str, Any]:
-        size = int(self.headers.get("Content-Length", ""))
-        if not 0 <= size <= MAX_BODY:
+        if len(self.body) > MAX_BODY:
             raise ValueError
-        data = json.loads(self.rfile.read(size))
+        data = json.loads(self.body)
         if not isinstance(data, dict):
             raise ValueError
         return data

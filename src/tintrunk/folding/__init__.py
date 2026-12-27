@@ -2,6 +2,7 @@
 
 import re
 import unicodedata
+from functools import lru_cache
 
 from tintrunk.folding.base import Language
 from tintrunk.folding.hindi import HINDI
@@ -20,12 +21,18 @@ def words(text: str) -> list[str]:
     return _WORD.findall(text.replace("\u200c", "").replace("\u200d", ""))
 
 
-def fold_word(word: str) -> set[str]:
+# Chat archives reuse a small vocabulary. A bounded cache keeps folding fast
+# without holding every distinct word a large archive contains.
+@lru_cache(maxsize=65536)
+def fold_word(word: str) -> frozenset[str]:
     """The search keys of one word. It has more than one if two languages have different rules."""
     if word.isascii():
         # Nobody marks the language of a word in English letters, so every language gives a key.
-        return {lang.key(word) for lang in LANGUAGES} if word.isalpha() else {word}
-    return {lang.key(lang.romanise(word)) for lang in LANGUAGES if lang.owns(word)} or {word}
+        if word.isalpha():
+            return frozenset(lang.key(word) for lang in LANGUAGES)
+        return frozenset({word})
+    keys = frozenset(lang.key(lang.romanise(word)) for lang in LANGUAGES if lang.owns(word))
+    return keys or frozenset({word})
 
 
 def fold(text: str) -> str:

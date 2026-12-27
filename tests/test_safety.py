@@ -8,6 +8,7 @@ import sqlite3
 import subprocess
 import sys
 import threading
+import time
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -75,6 +76,15 @@ def test_web_page_is_local(server: Server) -> None:
     assert send(server, "POST", "/api/search", {}, "[]")[0] == 400
     assert send(server, "POST", "/api/search", {}, '{"after": "x"}')[0] == 400
     assert send(server, "POST", "/api/search", {}, " " * 20_000)[0] == 400
+
+
+def test_refusal_arrives_when_the_body_is_late(server: Server) -> None:
+    with socket.create_connection(("127.0.0.1", server.server_address[1]), timeout=10) as con:
+        con.sendall(b"POST /api/search HTTP/1.1\r\nHost: evil.example\r\nContent-Length: 2\r\n\r\n")
+        time.sleep(0.2)  # a server that answers now closes the connection before the body arrives
+        con.sendall(b"{}")
+        time.sleep(0.2)
+        assert b" 421 " in con.recv(1000)
 
 
 # Rule 3: show message text as text.
